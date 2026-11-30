@@ -20,13 +20,28 @@ import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 // ---- Create the Express App ----
 const app = express();
 
+const normalizeClientOrigin = (configuredOrigin) => {
+  const candidate = configuredOrigin
+    ?.replace(/[\u0000-\u001F\u007F]/g, '')
+    .trim();
+
+  if (!candidate) return 'http://localhost:5173';
+
+  try {
+    return new URL(candidate).origin;
+  } catch {
+    console.warn('CLIENT_URL is invalid; using the local development origin.');
+    return 'http://localhost:5173';
+  }
+};
+
 // ============================================
 // MIDDLEWARE (runs on every request, in order)
 // ============================================
 
 // 1. CORS: Allow our frontend (React) to talk to this backend
 //    Without this, browsers will block requests from localhost:5173 → localhost:5000
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({ origin: normalizeClientOrigin(process.env.CLIENT_URL) }));
 
 // 2. Body Parser: Convert incoming JSON requests to JavaScript objects
 //    10mb limit to handle large resume text and interview data
