@@ -28,8 +28,12 @@ export const generateToken = (user) => {
   };
 
   // Sign (create) the token with our secret key
+  // Vercel environment values can include a trailing newline when added from
+  // a file or prompt. jsonwebtoken's duration parser rejects that whitespace.
+  const expiresIn = process.env.JWT_EXPIRES_IN?.trim() || '7d';
+
   return jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d', // Token expires in 7 days
+    expiresIn, // Token expires in 7 days by default
   });
 };
 
