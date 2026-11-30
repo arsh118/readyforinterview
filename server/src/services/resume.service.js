@@ -1,8 +1,16 @@
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import Resume from '../models/Resume.model.js';
+
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+globalThis.Path2D ??= Path2D;
+
+let pdfjsModule;
 
 export const parseResumePDF = async (pdfBuffer) => {
   try {
+    pdfjsModule ??= import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfjsLib = await pdfjsModule;
     const uint8Array = new Uint8Array(
       pdfBuffer.buffer,
       pdfBuffer.byteOffset,
