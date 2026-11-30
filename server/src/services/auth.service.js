@@ -26,11 +26,11 @@ export const register = async (name, email, password) => {
   // Hash the password with bcrypt (10 salt rounds)
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  // Create the user in the database
-  const user = await User.create({ name, email, password: hashedPassword });
-
-  // Generate a JWT token
+  // Build and sign before saving so a token configuration error cannot leave
+  // behind an account that the user cannot finish registering.
+  const user = new User({ name, email, password: hashedPassword });
   const token = generateToken(user);
+  await user.save();
 
   return {
     token,
