@@ -1,0 +1,13 @@
+.audio-player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.audio-player-status {
+  color: #586174;
+  font-size: 0.9rem;
+}
